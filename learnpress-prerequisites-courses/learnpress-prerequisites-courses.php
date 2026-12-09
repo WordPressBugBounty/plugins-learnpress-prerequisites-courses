@@ -4,7 +4,7 @@
  * Plugin URI: https://thimpress.com/product/learnpress-prerequisites-courses/
  * Description: Course you have to finish before you can enroll to this course.
  * Author: ThimPress
- * Version: 4.1.0
+ * Version: 4.1.1
  * Author URI: http://thimpress.com
  * Tags: learnpress, lms, add-on, prerequisites courses
  * Text Domain: learnpress-prerequisites-courses

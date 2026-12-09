@@ -51,21 +51,6 @@ if ( ! class_exists( 'LP_Addon_Prerequisites_Courses' ) ) {
 		const META_KEY_ENABLE         = '_lp_course_prerequisite';
 
 		/**
-		 * LP_Addon_Prerequisites_Courses constructor.
-		 */
-		public function __construct() {
-			parent::__construct();
-		}
-
-		/**
-		 * Include required core files used in admin and on the frontend.
-		 *
-		 * @since 3.0.0
-		 */
-		protected function _includes() {
-		}
-
-		/**
 		 * Get prerequisites of course.
 		 *
 		 * @param int $course_id
@@ -73,8 +58,16 @@ if ( ! class_exists( 'LP_Addon_Prerequisites_Courses' ) ) {
 		 * @return array
 		 */
 		public static function get_prerequisite_courses( int $course_id = 0 ): array {
-			$required_course_ids = get_post_meta( $course_id, '_lp_course_prerequisite', true );
-			return ! empty( $required_course_ids ) ? $required_course_ids : [];
+			$required_course_ids = get_post_meta( $course_id, self::META_KEY_ENABLE, true );
+
+			if ( is_string( $required_course_ids ) ) {
+				$unserialized        = LP_Helper::maybe_unserialize( $required_course_ids );
+				$required_course_ids = is_array( $unserialized )
+					? $unserialized
+					: array_filter( array_map( 'absint', explode( ',', $required_course_ids ) ) );
+			}
+
+			return is_array( $required_course_ids ) ? array_map( 'absint', $required_course_ids ) : [];
 		}
 
 		/**
@@ -85,7 +78,7 @@ if ( ! class_exists( 'LP_Addon_Prerequisites_Courses' ) ) {
 		 * @return bool
 		 */
 		public function is_allow_purchase_course( CourseModel $course ): bool {
-			$is_allow = $course->get_meta_value_by_key( self::META_KEY_ALLOW_PURCHASE, 'yes' );
+			$is_allow = $course->get_meta_value_by_key( self::META_KEY_ALLOW_PURCHASE, 'no' );
 
 			return 'yes' === $is_allow;
 		}
@@ -116,8 +109,8 @@ if ( ! class_exists( 'LP_Addon_Prerequisites_Courses' ) ) {
 
 				// Check prerequisites courses passed.
 				foreach ( $required_course_ids as $required_course_id ) {
-					$course = CourseModel::find( $required_course_id, true );
-					if ( ! $course ) {
+					$required_course = CourseModel::find( $required_course_id, true );
+					if ( ! $required_course ) {
 						continue;
 					}
 
@@ -158,27 +151,29 @@ if ( ! class_exists( 'LP_Addon_Prerequisites_Courses' ) ) {
 
 			$html_list = '';
 			foreach ( $required_course_ids as $required_course_id ) {
-				$course = CourseModel::find( $required_course_id, true );
-				if ( ! $course ) {
+				$required_course = CourseModel::find( $required_course_id, true );
+				if ( ! $required_course ) {
 					continue;
 				}
 
-				$graduation = '';
+				$graduation       = '';
+				$graduation_label = '';
 				if ( $user instanceof UserModel ) {
-					$userCourse = UserCourseModel::find( $user_id, $course->get_id(), true );
+					$userCourse = UserCourseModel::find( $user_id, $required_course->get_id(), true );
 					if ( $userCourse ) {
-						$graduation = $userCourse->get_graduation();
+						$graduation       = $userCourse->get_graduation();
+						$graduation_label = $userCourse->get_graduation_label();
 					}
 				}
 
 				$html_list .= sprintf(
 					'<li class="%s"><a href="%s">%s%s</a></li>',
 					esc_attr( $graduation ),
-					esc_url_raw( get_the_permalink( $course->get_id() ) ),
-					$course->get_title(),
+					esc_url( get_the_permalink( $required_course->get_id() ) ),
+					esc_html( $required_course->get_title() ),
 					$graduation ? sprintf(
 						'<span class="lp-course-prerequisite-status"> (%s)</span>',
-						learn_press_course_grade_html( $graduation, false )
+						$graduation_label
 					) : ''
 				);
 			}

@@ -2,10 +2,8 @@
 Contributors: thimpress, tungnx89, tunnhn, kendy73,leehld
 Donate link:
 Tags: lms, elearning, e-learning, learning management system, education
-Requires at least: 6.0
-Requires PHP: 7.4
-Tested up to: 7.0.2
-Stable tag: 4.1.0
+Tested up to: 7.2
+Stable tag: 4.1.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -54,6 +52,9 @@ Yes, you can. Please find the documentation for writing an add-on for LearnPress
 1. LearnPress Prerequisite screenshot.
 
 == Changelog ==
+
+= 4.1.1 (2026-12-09) =
+~ Fix: minor bugs.
 
 = 4.1.0 (2026-08-04) =
 ~ Update code.

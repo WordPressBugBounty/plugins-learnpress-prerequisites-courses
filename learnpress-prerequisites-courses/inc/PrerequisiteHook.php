@@ -29,9 +29,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class PrerequisiteHook {
 	/**
-	 * @var bool|UserModel
+	 * @var LP_Addon_Prerequisites_Courses
 	 */
-	protected $user_current;
 	public $addon;
 
 	/**
@@ -51,8 +50,7 @@ class PrerequisiteHook {
 	 * LP_Prere_Hooks constructor.
 	 */
 	protected function __construct() {
-		$this->addon        = LP_Addon_Prerequisites_Courses_Preload::$addon;
-		$this->user_current = UserModel::find( get_current_user_id(), true );
+		$this->addon = LP_Addon_Prerequisites_Courses_Preload::$addon;
 		$this->init();
 	}
 
@@ -139,12 +137,12 @@ class PrerequisiteHook {
 			'icon'     => 'dashicons-excerpt-view',
 			'priority' => 80,
 			'content'  => [
-				'_lp_prerequisite_allow_purchase' => new LP_Meta_Box_Checkbox_Field(
+				LP_Addon_Prerequisites_Courses::META_KEY_ALLOW_PURCHASE => new LP_Meta_Box_Checkbox_Field(
 					esc_html__( 'Allow Purchase', 'learnpress-prerequisites-courses' ),
 					esc_html__( 'Allow purchase course without finish prerequisites.', 'learnpress-prerequisites-courses' ),
 					'no'
 				),
-				'_lp_course_prerequisite'         => new LP_Meta_Box_Select_Field(
+				LP_Addon_Prerequisites_Courses::META_KEY_ENABLE         => new LP_Meta_Box_Select_Field(
 					esc_html__( 'Select Courses', 'learnpress' ),
 					'',
 					[],
@@ -217,24 +215,8 @@ class PrerequisiteHook {
 		}
 
 		try {
-			$user_id = 0;
-			if ( $user instanceof UserModel ) {
-				$user_id = $user->get_id();
-			}
-
-			// Get option allow purchase course without prerequisite
-			$allow_purchase   = $this->addon->is_allow_purchase_course( $course );
-			$allow_repurchase = $course->enable_allow_repurchase();
-
-			// For case repurchase course
-			if ( $allow_purchase ) {
-				$userCourse = UserCourseModel::find( $user_id, $course->get_id(), true );
-				if ( $userCourse && $userCourse->has_purchased() && $allow_repurchase ) {
-					if ( $userCourse->is_passed() ) {
-						$can_purchase = true;
-					}
-				}
-			} elseif ( $this->addon->check_condition( $course, $user ) instanceof WP_Error ) {
+			if ( ! $this->addon->is_allow_purchase_course( $course )
+				&& $this->addon->check_condition( $course, $user ) instanceof WP_Error ) {
 				$can_purchase = new WP_Error( '', '' );
 			}
 		} catch ( Throwable $e ) {
@@ -261,19 +243,18 @@ class PrerequisiteHook {
 			return $view;
 		}
 
-		$course_id           = $course->get_id();
-		$required_course_ids = LP_Addon_Prerequisites_Courses::get_prerequisite_courses( $course_id );
+		$courseModel = CourseModel::find( $course->get_id(), true );
+		if ( ! $courseModel ) {
+			return $view;
+		}
 
-		foreach ( $required_course_ids as $required_course_id ) {
-			$course_data = UserCourseModel::find( $user_id, $required_course_id, true );
-			if ( ! $course_data || ! $course_data->is_passed() ) {
-				$view->flag    = false;
-				$view->message = __(
-					'This content is protected, please pass the prerequisites course(s) to view this content!',
-					'learnpress-prerequisites-courses'
-				);
-				break;
-			}
+		// Same rule as enroll: deleted prerequisite courses are skipped.
+		if ( $this->addon->check_condition( $courseModel, $user ) instanceof WP_Error ) {
+			$view->flag    = false;
+			$view->message = __(
+				'This content is protected, please pass the prerequisites course(s) to view this content!',
+				'learnpress-prerequisites-courses'
+			);
 		}
 
 		return $view;

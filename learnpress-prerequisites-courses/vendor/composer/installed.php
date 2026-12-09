@@ -3,7 +3,7 @@
         'name' => 'learnpress-prerequisites-courses/learnpress-prerequisites-courses',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => 'a5f90449f78f6bf86bfb253c5e023e2adbef9be1',
+        'reference' => '7ca6fbb1411c71f14cda3eb96b263f6c6f88cc5a',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +13,7 @@
         'learnpress-prerequisites-courses/learnpress-prerequisites-courses' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => 'a5f90449f78f6bf86bfb253c5e023e2adbef9be1',
+            'reference' => '7ca6fbb1411c71f14cda3eb96b263f6c6f88cc5a',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
